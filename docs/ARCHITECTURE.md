@@ -15,6 +15,14 @@ coordinator ── MCP ──▶ Hub
                        └─ workers: models, system, apps, publishing, relay, remote hubs
 ```
 
+## 1.1 Control-plane authority and provider independence
+
+The coordinator is a replaceable client of the hub, not the owner of the control plane. For Chinvat v2, Codex Local is the initial HQ client and development interface; other coordinators and worker environments may be substituted without moving canonical state. Chinvat's durable job/mission identity, job state, policy decisions, approvals, parent/child lineage, artifacts, and recovery records remain authoritative within the hub and the accepted project state remains governed by MSB.
+
+Provider thread IDs, task IDs, conversation URLs, and session references are adapter-level correlation metadata. They must not become canonical mission identity or be required to reconstruct a mission. Deterministic hub operations must remain available when no model provider is reachable. Model inference is an optional worker capability, not a startup or state-management dependency.
+
+Dot and other commercial agent products may be used as temporary, optional execution surfaces where their supported capabilities and permissions fit a bounded operation. They are not required dependencies, canonical memory stores, or substitutes for the hub ledger. Do not integrate undocumented private endpoints, export provider credentials, or weaken provider/host controls to make an adapter appear persistent. A provider outage must leave the hub's accepted state inspectable and pending jobs recoverable.
+
 ## 2. Process and transport model
 
 Entry point: `hub/dist/index.js`.
