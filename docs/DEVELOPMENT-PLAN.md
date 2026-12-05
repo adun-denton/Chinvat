@@ -16,6 +16,12 @@ The architecture must preserve:
 - independent trust domains per hub
 - evidence-driven expansion rather than broad raw-tool surfaces
 
+### Authority and provider independence — accepted 2026-12-05
+
+Chinvat owns the control plane: canonical job/mission identity, durable state, policy and approvals, idempotency, retries and recovery, artifact lineage, and result acceptance. A coordinator submits work and reviews results; it does not own canonical state. Codex Local is the initial HQ development/operating client, not a permanent dependency. Dot is an optional temporary capability/delegation surface, not a required runtime or canonical memory. It may cover bounded, supported and authorized interim work (including social-media research, monitoring and drafting); publication remains human-approved. Do not assume a programmatic Dot API or build around undocumented consumer interfaces.
+
+Provider-specific thread/task/session identifiers belong in adapter metadata and must not replace Chinvat's stable job/mission identity. Keep deterministic core operations usable without model inference. Prefer official APIs/protocols for stable data operations, native harnesses for intelligence/account-bound work, and browsers only for residual permitted capabilities. Maintain a small manual capability manifest; defer automatic routing until redundant mechanisms are empirically qualified. Inspect existing social/messaging modules before adding another bridge. Temporary provider use must be replaceable without changing mission contracts.
+
 ## 2. Current delivered baseline
 
 ### Core
