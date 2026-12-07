@@ -22,7 +22,8 @@ export async function connectWire(transport, origin, token) {
         headers: { ...headers, 'content-type': 'application/json' },
         body: JSON.stringify({ operation, arguments: args }),
       });
-      return response.json();
+      const body = Buffer.from(await response.arrayBuffer());
+      return { envelope: JSON.parse(body), responseBytes: body.length };
     };
   } else {
     const wire = new StreamableHTTPClientTransport(new URL(origin + '/mcp'), { requestInit: { headers } });
@@ -33,12 +34,13 @@ export async function connectWire(transport, origin, token) {
     call = async (name, args) => {
       const response = await client.callTool({ name, arguments: args });
       assert.equal(response.isError, !response.structuredContent?.ok);
-      return response.structuredContent;
+      return { envelope: response.structuredContent };
     };
   }
   return {
+    exchange: call,
     async call(operation, args) {
-      const response = await call(operation, args);
+      const { envelope: response } = await call(operation, args);
       if (response.ok) return response.result;
       throw Object.assign(new Error(response.error.code), { code: response.error.code, ticket: response.error.approvalId });
     },

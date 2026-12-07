@@ -17,6 +17,7 @@ export function requireThat(condition, code) {
 
 export const newId = randomUUID;
 export const digest = value => createHash('sha256').update(value).digest();
+export const issueSourceId = 'synthetic_issues_v1';
 const id = z.uuid();
 const name = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 const display = z.string().min(1).max(120);
@@ -43,6 +44,9 @@ export const commands = {
   navigate: z.strictObject({ ...tab, url: z.url().max(1024) }),
   inspect_page: z.strictObject(tab),
   inspect_accessibility_tree: z.strictObject(tab),
+  issue_snapshot_v1: z.strictObject({
+    ...session, source: z.literal(issueSourceId), issueNumber: z.number().int().min(1).max(999_999),
+  }),
   locate_element: z.strictObject({ ...tab, locator, timeoutMs }),
   click: z.strictObject({ ...element, ...approval }),
   fill: z.strictObject({ ...element, ...approval, text }),
@@ -75,6 +79,7 @@ const configuration = z.strictObject({
   clients: z.array(configuredClient).min(1).max(32),
   enableVisual: z.boolean().default(false),
   chromiumSandbox: z.boolean().default(true),
+  issueSource: z.literal(issueSourceId).optional(),
 });
 
 export const statusFor = {
@@ -83,6 +88,9 @@ export const statusFor = {
   APPROVAL_USED: 409, NAVIGATION_DENIED: 403, BUSY: 409, PROFILE_IN_USE: 409,
   BROWSER_CLOSED: 409, ELEMENT_UNAVAILABLE: 409, ARTIFACT_INVALID: 400,
   LIMIT_EXCEEDED: 429, BODY_TOO_LARGE: 413, SERVICE_ERROR: 500, LEASE_EXISTS: 503,
+  ISSUE_SOURCE_DISABLED: 403, ISSUE_UNAUTHORIZED: 403, ISSUE_NOT_FOUND: 404,
+  ISSUE_REDIRECT_DENIED: 403, ISSUE_RESPONSE_INVALID: 502, ISSUE_RESPONSE_TOO_LARGE: 502,
+  ISSUE_SOURCE_UNAVAILABLE: 502, ISSUE_TIMEOUT: 504,
 };
 
 export function allowedUrl(value, origins) {

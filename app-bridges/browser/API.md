@@ -23,6 +23,7 @@ The base argument for controller calls is `taskId`. Session calls also require `
 | `navigate` | `url` | Navigate to an explicit same-origin HTTP URL. Server redirects are rejected. |
 | `inspect_page` | Tab only | Bounded title, location, and visible text marked as untrusted webpage data. Query and fragment are omitted from location. |
 | `inspect_accessibility_tree` | Tab only | Bounded Playwright ARIA snapshot marked as untrusted webpage data. |
+| `issue_snapshot_v1` | Session, `source: "synthetic_issues_v1"`, integer `issueNumber` | Read a typed issue snapshot from the explicitly configured, authenticated synthetic source. [Schema and source errors](ISSUE-SNAPSHOT.md). |
 | `locate_element` | `locator`, optional `timeoutMs` | Bounded text and an opaque handle to one matching element. |
 | `wait` | `locator`, optional `timeoutMs` and `state` | Wait for `visible` (default) or `hidden`. |
 | `click` | `elementId`, optional `approvalId` | Approved click on the verified element. |

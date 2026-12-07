@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { issueFixtureState } from './issue-fixture.mjs';
 
 const cookieName = 'chinvat_fixture_account';
 const accountCookies = {
@@ -85,7 +86,7 @@ const filesPage = `<h1>Fixture files</h1>
     });
   </script>`;
 
-async function handleFixture(request, response, counters, deniedOrigin) {
+async function handleFixture(request, response, counters, deniedOrigin, issueFixture) {
   const url = new URL(request.url, 'http://127.0.0.1');
   const route = `${request.method} ${url.pathname}`;
   response.setHeader('cache-control', 'no-store');
@@ -151,6 +152,7 @@ async function handleFixture(request, response, counters, deniedOrigin) {
       response.writeHead(302, { location: `${deniedOrigin}/denied-target` });
       return response.end();
     default:
+      if (issueFixture.route(request, response, url, accountName(request.headers.cookie), deniedOrigin)) return;
       return send(response, 404);
   }
 }
@@ -174,18 +176,21 @@ async function listen(handler) {
 
 export async function startFixture() {
   const counters = { savedNotes: 0, acceptedUploads: 0, committedActions: 0, deniedRequests: 0 };
+  const issueFixture = issueFixtureState();
   const denied = await listen((request, response) => {
     counters.deniedRequests += 1;
     send(response, 200, 'Synthetic disallowed origin');
   });
   try {
     const allowed = await listen((request, response) => {
-      handleFixture(request, response, counters, denied.origin).catch(() => send(response, 500));
+      handleFixture(request, response, counters, denied.origin, issueFixture).catch(() => send(response, 500));
     });
     return {
       origin: allowed.origin,
       deniedOrigin: denied.origin,
       readCounters: () => ({ ...counters }),
+      issueEvidence: issueFixture.evidence,
+      setIssueMode: issueFixture.setMode,
       close: async () => {
         await Promise.all([allowed.close(), denied.close()]);
       },

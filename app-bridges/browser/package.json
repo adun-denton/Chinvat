@@ -6,7 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test verification/fixture.test.mjs verification/lifecycle.test.mjs && node verification/bridge-contract.mjs verification/candidate-adapter.mjs"
+    "test": "node --test verification/fixture.test.mjs verification/lifecycle.test.mjs verification/issue-snapshot.test.mjs && node verification/bridge-contract.mjs verification/candidate-adapter.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

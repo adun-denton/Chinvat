@@ -42,6 +42,7 @@ Replace the placeholders with distinct, locally generated, high-entropy base64ur
 The service binds `127.0.0.1`. Send `Authorization: Bearer <controller token>` with a call to `POST /v1/command`, or point a local MCP client that supports request headers at `http://127.0.0.1:7778/mcp`. The reviewer uses the independent approver bearer. Use `Ctrl-C` or the supervisor's graceful termination to release the listener and profiles.
 
 - [HTTP, MCP, operations, and errors](API.md)
+- [Response-first synthetic issue snapshot](ISSUE-SNAPSHOT.md)
 - [Architecture, policy, and limitations](SECURITY.md)
 - [Verification suite](verification/README.md)
 - [Measured comparison and benchmark plan](verification/BENCHMARK.md)

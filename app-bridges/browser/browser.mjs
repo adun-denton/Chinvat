@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { isIssueSourcePath, routeIssueRead } from './issue-source.mjs';
 import { allowedUrl, BridgeError, digest, newId, requireThat } from './policy.mjs';
 
 const maxBytes = 65_536;
@@ -10,17 +11,22 @@ async function protect(context, tab, origins) {
   await context.route('**/*', async route => {
     const request = route.request();
     let response;
+    let privateRead = false;
     try {
       const frame = request.frame();
+      const allowed = allowedUrl(request.url(), origins);
+      const binding = tab.issueRead;
+      privateRead = binding && frame === binding.page.mainFrame();
+      if (privateRead) return await routeIssueRead(route, binding, allowed);
       requireThat(frame === tab.page.mainFrame(), 'NAVIGATION_DENIED');
-      allowedUrl(request.url(), origins);
+      requireThat(!isIssueSourcePath(allowed.pathname), 'NAVIGATION_DENIED');
       requireThat(['GET', 'HEAD', 'POST'].includes(request.method()), 'NAVIGATION_DENIED');
       response = await route.fetch({ maxRedirects: 0, maxRetries: 0, timeout });
       const status = response.status();
       requireThat(status < 300 || status >= 400, 'NAVIGATION_DENIED');
       await route.fulfill({ response });
     } catch {
-      if (request.isNavigationRequest()) tab.blocked = true;
+      if (!privateRead && request.isNavigationRequest()) tab.blocked = true;
       await route.abort('blockedbyclient').catch(() => {});
     } finally {
       await response?.dispose().catch(() => {});
@@ -50,9 +56,7 @@ export async function openBrowser(directory, config) {
     context.setDefaultNavigationTimeout(timeout);
     await protect(context, tab, config.origins);
     for (const extra of context.pages().slice(1)) await extra.close();
-    context.on('page', popup => {
-      if (popup !== page) void popup.close().catch(() => {});
-    });
+    page.on('popup', popup => void popup.close().catch(() => {}));
     page.on('framenavigated', frame => {
       if (frame !== page.mainFrame()) return;
       tab.epoch += 1;
@@ -81,7 +85,8 @@ export function view(tab, extra = {}) {
 }
 
 export async function navigate(tab, value, origins) {
-  allowedUrl(value, origins);
+  const url = allowedUrl(value, origins);
+  requireThat(!isIssueSourcePath(url.pathname), 'NAVIGATION_DENIED');
   tab.blocked = false;
   try {
     await tab.page.goto(value, { waitUntil: 'domcontentloaded' });

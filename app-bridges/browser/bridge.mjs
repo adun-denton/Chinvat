@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import {
   clickPixel, downloadText, locate, navigate, openBrowser, screenshot, stagedUpload, verifiedElement, view, waitFor,
 } from './browser.mjs';
+import { issueSnapshot } from './issue-source.mjs';
 import { allowedUrl, asError, BridgeError, commands, digest, newId, requireThat } from './policy.mjs';
 
 const governed = new Set(['click', 'fill', 'select', 'download', 'upload', 'visual_click']);
@@ -250,6 +251,7 @@ export class Bridge {
       case 'inspect_accessibility_tree': return view(tab, {
         snapshot: (await tab.page.locator('body').ariaSnapshot({ timeout: 3_000 })).slice(0, 8_000),
       });
+      case 'issue_snapshot_v1': return issueSnapshot(session, args, this.config);
       case 'locate_element': return browserAction(() => locate(tab, args));
       case 'wait': return browserAction(() => waitFor(tab, args));
       case 'screenshot': return this.store(session, await browserAction(() => screenshot(tab)), 'screenshot');
