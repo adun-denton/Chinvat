@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="390" viewBox="0 0 680 390" role="img" aria-labelledby="title description">
+  <title id="title">Synthetic resale observation target</title>
+  <desc id="description">A dark rectangular mock device with a white label. The label reads MOCK-AUDIO-17.</desc>
+  <rect width="680" height="390" fill="#e8edf1"/>
+  <rect x="45" y="45" width="590" height="260" rx="26" fill="#203545"/>
+  <rect x="115" y="121" width="450" height="115" rx="12" fill="#fff"/>
+  <text x="340" y="191" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="46" fill="#132532">MOCK-AUDIO-17</text>
+  <text x="340" y="354" text-anchor="middle" font-family="sans-serif" font-size="23" fill="#203545">SYNTHETIC OBSERVATION FIXTURE</text>
+</svg>
