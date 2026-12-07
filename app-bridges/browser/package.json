@@ -1,0 +1,16 @@
+{
+  "name": "chinvat-browser-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test verification/fixture.test.mjs verification/lifecycle.test.mjs && node verification/bridge-contract.mjs verification/candidate-adapter.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "playwright": "1.62.1",
+    "zod": "4.6.7"
+  }
+}
